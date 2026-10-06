@@ -1,7 +1,7 @@
 ﻿"use strict";
 
 const DEFAULT_SETTINGS = {
-  instanceUrl: "https://api.cobalt.tools",
+  instanceUrl: "",
   quality: "720",
   apiKey: ""
 };
@@ -20,7 +20,8 @@ function getFilenameFromVideoUrl(url, fallback = "youtube-video") {
 }
 
 function normalizeInstanceUrl(instanceUrl) {
-  return (instanceUrl || DEFAULT_SETTINGS.instanceUrl).replace(/\/+$/, "");
+  const value = String(instanceUrl || "").trim();
+  return value.replace(/\/+$/, "");
 }
 
 function toNumber(value, fallback = 0) {
@@ -88,12 +89,16 @@ async function parseErrorResponse(response) {
 
   const code = data?.error?.code || data?.code || "";
   const text = data?.text || data?.error?.context || data?.error?.message || "";
+  const combined = [code, text].filter(Boolean).join(" | ");
 
-  if (response.status === 400) {
-    if (code || text) {
-      return `下载接口返回 400：${code || text}`;
+  if (response.status === 400 || response.status === 401 || response.status === 403) {
+    if (combined.includes("auth") || combined.includes("jwt") || combined.includes("api")) {
+      return "当前实例需要认证。请在扩展弹窗中设置正确的 instanceUrl 和 apiKey，或者切换到支持匿名访问的实例。";
     }
-    return "下载接口返回 400：请求参数不被当前实例接受。";
+    if (code || text) {
+      return `下载接口返回 ${response.status}：${combined}`;
+    }
+    return `下载接口返回 ${response.status}：请求参数或认证信息不被当前实例接受。`;
   }
 
   return text ? `下载接口请求失败 (${response.status})：${text}` : `下载接口请求失败 (${response.status})`;
@@ -140,6 +145,11 @@ async function getSettings() {
 
 async function requestDownloadLink(videoUrl, quality) {
   const settings = await getSettings();
+
+  if (!settings.instanceUrl) {
+    throw new Error("未配置下载实例。请打开扩展弹窗，设置有效的 instanceUrl 和 apiKey。 ");
+  }
+
   const targetQuality = quality || settings.quality;
   const headers = {
     Accept: "application/json",

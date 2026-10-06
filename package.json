@@ -1,0 +1,8 @@
+{
+  "name": "youtube-downloader-helper",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "validate": "node --check src/shared/config.js && node --check src/shared/downloader.js && node --check src/background/index.js && node --check src/content/ui.js && node --check src/content/index.js"
+  }
+}

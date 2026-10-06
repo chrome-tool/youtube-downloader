@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Downloader Settings</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <h1>下载器设置</h1>
+
+      <label>
+        实例地址
+        <input id="instanceUrl" type="text" placeholder="https://your-cobalt-instance.example" />
+      </label>
+
+      <label>
+        API Key
+        <input id="apiKey" type="text" placeholder="可选：填写你的访问密钥" />
+      </label>
+
+      <div class="actions">
+        <button id="saveBtn" type="button">保存</button>
+        <button id="resetBtn" class="secondary" type="button">恢复默认</button>
+      </div>
+
+      <p id="status" class="status" aria-live="polite"></p>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
